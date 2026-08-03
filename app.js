@@ -37,6 +37,22 @@ document.addEventListener('DOMContentLoaded', () => {
     let totalLeadCount = 4;
 
     /* --------------------------------------------------------------------------
+       STRUCTURED TELEMETRY & OBSERVABILITY ENGINE
+       -------------------------------------------------------------------------- */
+    const telemetryLogger = {
+        logEvent: function(eventName, data) {
+            const payload = {
+                event: eventName,
+                requestId: 'req-' + Math.random().toString(36).substr(2, 9),
+                timestamp: new Date().toISOString(),
+                ...data
+            };
+            console.log("[TELEMETRY]", JSON.stringify(payload));
+        }
+    };
+
+
+    /* --------------------------------------------------------------------------
        2. BRANCH LOCATOR DATA
        -------------------------------------------------------------------------- */
     const branchData = {
@@ -281,6 +297,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         appendBotBubble(replyHtml);
         
+        telemetryLogger.logEvent("quote_generated", {
+            query: userMsg.substring(0, 30),
+            category: deviceCategory,
+            quotePrice: quotePrice,
+            branch: assignedBranch,
+            status: statusBadge
+        });
+
         // Live Google Sheets CRM Update Simulation
         setTimeout(() => {
             appendCrmRow("Live Customer", deviceCategory, quotePrice, assignedBranch, statusBadge);
@@ -293,6 +317,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (crmTotalCount) {
             crmTotalCount.textContent = totalLeadCount;
         }
+
+        telemetryLogger.logEvent("crm_lead_synced", {
+            totalLeads: totalLeadCount,
+            issue: issueDesc,
+            branch: branchName,
+            status: status
+        });
 
         const timeStr = getCurrentTimeStr();
         const tr = document.createElement('tr');
